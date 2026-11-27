@@ -3,146 +3,162 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Settings - CalmNews</title>
+    <title>Settings · calmnews</title>
+    <link rel="preload" href="/static/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/static/style.css">
 </head>
-<body>
-    <div class="container">
-        <header>
-            <h1><a href="/">CalmNews</a></h1>
-            <nav>
-                <a href="/">Home</a>
-                <a href="/settings" class="active">Settings</a>
-            </nav>
-        </header>
+<body class="settings-page">
+<header class="masthead masthead-small">
+    <div class="wrap strip">
+        <a href="/">← Back to the front page</a>
+        <span>Settings</span>
+    </div>
+    <div class="wrap mast">
+        <div class="mast-block" aria-hidden="true"></div>
+        <h1 class="wordmark"><a href="/">calm<br class="wm-br">news<span>.</span></a></h1>
+    </div>
+</header>
 
-        <main>
-            <section class="settings-section">
-                <h2>Theme</h2>
-                <p>Choose a visual theme for the interface.</p>
-                <form method="POST" action="/settings/theme" class="theme-picker">
-                    <label class="theme-option">
-                        <input type="radio" name="theme" value="" {{ if eq .Theme "" }}checked{{ end }}>
-                        <span class="theme-swatch" style="background: linear-gradient(135deg, #6b8db8, #f5f7fa);"></span>
-                        <span class="theme-label">Default</span>
-                    </label>
-                    <label class="theme-option">
-                        <input type="radio" name="theme" value="terminal" {{ if eq .Theme "terminal" }}checked{{ end }}>
-                        <span class="theme-swatch" style="background: linear-gradient(135deg, #00cc33, #0a0f0a);"></span>
-                        <span class="theme-label">Terminal</span>
-                    </label>
-                    <label class="theme-option">
-                        <input type="radio" name="theme" value="military" {{ if eq .Theme "military" }}checked{{ end }}>
-                        <span class="theme-swatch" style="background: linear-gradient(135deg, #1CE644, #3d4440);"></span>
-                        <span class="theme-label">Military</span>
-                    </label>
-                    <label class="theme-option">
-                        <input type="radio" name="theme" value="industrial" {{ if eq .Theme "industrial" }}checked{{ end }}>
-                        <span class="theme-swatch" style="background: linear-gradient(135deg, #CC9332, #2A2825);"></span>
-                        <span class="theme-label">Industrial</span>
-                    </label>
-                    <label class="theme-option">
-                        <input type="radio" name="theme" value="space" {{ if eq .Theme "space" }}checked{{ end }}>
-                        <span class="theme-swatch" style="background: linear-gradient(135deg, #738A9A, #2a3540);"></span>
-                        <span class="theme-label">Space</span>
-                    </label>
-                    <button type="submit" class="theme-apply-btn">Apply Theme</button>
-                </form>
-            </section>
+<nav class="views" aria-label="Views">
+    <div class="wrap views-row">
+        <div class="view-tabs">
+            <a href="/">Front page</a>
+            <a href="/settings" aria-current="page">Settings</a>
+        </div>
+    </div>
+</nav>
 
-            <section class="settings-section">
-                <h2>Blocklist</h2>
-                <p>Articles containing these phrases will be filtered out from the main feed.</p>
-                
-                <ul class="blocklist">
-                    {{ range .Blocklist }}
-                    <li>
-                        <span>{{ . }}</span>
-                        <form method="POST" action="/settings/blocklist" style="display: inline;">
-                            <input type="hidden" name="action" value="remove">
-                            <input type="hidden" name="phrase" value="{{ . }}">
-                            <button type="submit">Remove</button>
-                        </form>
-                    </li>
-                    {{ else }}
-                    <li class="empty">No blocklist entries.</li>
-                    {{ end }}
-                </ul>
+<main class="wrap settings">
 
-                <form method="POST" action="/settings/blocklist" class="add-form">
-                    <input type="hidden" name="action" value="add">
-                    <input type="text" name="phrase" placeholder="Enter phrase to block" required>
-                    <button type="submit">Add to Blocklist</button>
-                </form>
-            </section>
+    <section class="g12 setting">
+        <h2 class="s4 setting-head"><span class="num">01</span> Theme</h2>
+        <div class="s8 setting-body">
+            <p class="setting-note">Choose a palette. Every theme keeps the magazine layout.</p>
+            <form method="POST" action="/settings/theme" class="theme-picker">
+                <label class="theme-option">
+                    <input type="radio" name="theme" value="" {{ if eq .Theme "" }}checked{{ end }}>
+                    <span class="theme-swatch" style="background: linear-gradient(90deg, #F3F0EA 0 25%, #B7CED3 25% 50%, #E84C3D 50% 75%, #0B2740 75%);"></span>
+                    <span class="theme-label">Nautical</span>
+                </label>
+                <label class="theme-option">
+                    <input type="radio" name="theme" value="terminal" {{ if eq .Theme "terminal" }}checked{{ end }}>
+                    <span class="theme-swatch" style="background: linear-gradient(90deg, #0a0f0a 0 50%, #00cc33 50%);"></span>
+                    <span class="theme-label">Terminal</span>
+                </label>
+                <label class="theme-option">
+                    <input type="radio" name="theme" value="military" {{ if eq .Theme "military" }}checked{{ end }}>
+                    <span class="theme-swatch" style="background: linear-gradient(90deg, #3d4440 0 50%, #1CE644 50%);"></span>
+                    <span class="theme-label">Military</span>
+                </label>
+                <label class="theme-option">
+                    <input type="radio" name="theme" value="industrial" {{ if eq .Theme "industrial" }}checked{{ end }}>
+                    <span class="theme-swatch" style="background: linear-gradient(90deg, #1a1614 0 50%, #CC9332 50%);"></span>
+                    <span class="theme-label">Industrial</span>
+                </label>
+                <label class="theme-option">
+                    <input type="radio" name="theme" value="space" {{ if eq .Theme "space" }}checked{{ end }}>
+                    <span class="theme-swatch" style="background: linear-gradient(90deg, #2a3540 0 50%, #CCDBE2 50%);"></span>
+                    <span class="theme-label">Space</span>
+                </label>
+                <button type="submit" class="btn">Apply theme</button>
+            </form>
+        </div>
+    </section>
 
-            <section class="settings-section">
-                <h2>URL Blocklist</h2>
-                <p>Articles with these URLs are permanently trashed and won't appear in the feed. Entries are added automatically when you trash an article.</p>
+    <section class="g12 setting">
+        <h2 class="s4 setting-head"><span class="num">02</span> Blocklist</h2>
+        <div class="s8 setting-body">
+            <p class="setting-note">Stories whose title or summary contain these phrases are left out of every page.</p>
+            <ul class="rule-list">
+                {{ range .Blocklist }}
+                <li>
+                    <span>{{ . }}</span>
+                    <form method="POST" action="/settings/blocklist">
+                        <input type="hidden" name="action" value="remove">
+                        <input type="hidden" name="phrase" value="{{ . }}">
+                        <button type="submit" class="text-btn">Remove</button>
+                    </form>
+                </li>
+                {{ else }}
+                <li class="empty">No phrases blocked.</li>
+                {{ end }}
+            </ul>
+            <form method="POST" action="/settings/blocklist" class="add-form">
+                <input type="hidden" name="action" value="add">
+                <label class="field"><span>Phrase to block</span>
+                    <input type="text" name="phrase" required></label>
+                <button type="submit" class="btn">Add to blocklist</button>
+            </form>
+        </div>
+    </section>
 
-                <ul class="blocklist">
-                    {{ range .URLBlocklist }}
-                    <li>
-                        <span>{{ . }}</span>
-                        <form method="POST" action="/settings/url_blocklist" style="display: inline;">
-                            <input type="hidden" name="action" value="remove">
-                            <input type="hidden" name="url" value="{{ . }}">
-                            <button type="submit">Remove</button>
-                        </form>
-                    </li>
-                    {{ else }}
-                    <li class="empty">No URL blocklist entries.</li>
-                    {{ end }}
-                </ul>
-            </section>
+    <section class="g12 setting">
+        <h2 class="s4 setting-head"><span class="num">03</span> Trashed links</h2>
+        <div class="s8 setting-body">
+            <p class="setting-note">Links you trashed stay hidden for good. Remove one to let it come back.</p>
+            <ul class="rule-list">
+                {{ range .URLBlocklist }}
+                <li>
+                    <span class="url">{{ . }}</span>
+                    <form method="POST" action="/settings/url_blocklist">
+                        <input type="hidden" name="action" value="remove">
+                        <input type="hidden" name="url" value="{{ . }}">
+                        <button type="submit" class="text-btn">Remove</button>
+                    </form>
+                </li>
+                {{ else }}
+                <li class="empty">Nothing trashed yet.</li>
+                {{ end }}
+            </ul>
+        </div>
+    </section>
 
-            <section class="settings-section">
-                <h2>Feeds</h2>
-                <p>Manage your RSS/Atom feeds.</p>
-
+    <section class="g12 setting">
+        <h2 class="s4 setting-head"><span class="num">04</span> Feeds</h2>
+        <div class="s8 setting-body">
+            <p class="setting-note">Each feed is a section on the front page. Its category decides where its stories are grouped.</p>
+            <div class="table-scroll">
                 <table class="feeds-table">
                     <thead>
-                        <tr>
-                            <th>Name</th>
-                            <th>URL</th>
-                            <th>Category</th>
-                            <th>Enabled</th>
-                        </tr>
+                        <tr><th>Name</th><th>URL</th><th>Category</th><th>On</th></tr>
                     </thead>
                     <tbody>
                         {{ range .Feeds }}
                         <tr>
-                            <td>{{ .Name }}</td>
-                            <td><a href="{{ .URL }}" target="_blank">{{ .URL }}</a></td>
+                            <td class="feed-name">{{ .Name }}</td>
+                            <td class="url"><a href="{{ .URL }}" target="_blank" rel="noopener">{{ .URL }}</a></td>
                             <td>{{ .Category }}</td>
                             <td>
-                                <form method="POST" action="/settings/feeds" style="display: inline;">
+                                <form method="POST" action="/settings/feeds">
                                     <input type="hidden" name="action" value="toggle">
                                     <input type="hidden" name="feed_id" value="{{ .ID }}">
-                                    <input type="checkbox" {{ if .Enabled }}checked{{ end }} onchange="this.form.submit()">
+                                    <input type="checkbox" aria-label="Enable {{ .Name }}" {{ if .Enabled }}checked{{ end }} onchange="this.form.submit()">
                                 </form>
                             </td>
                         </tr>
                         {{ else }}
-                        <tr>
-                            <td colspan="4" class="empty">No feeds configured.</td>
-                        </tr>
+                        <tr><td colspan="4" class="empty">No feeds yet.</td></tr>
                         {{ end }}
                     </tbody>
                 </table>
+            </div>
 
-                <h3>Add New Feed</h3>
-                <form method="POST" action="/settings/feeds" class="add-form">
-                    <input type="hidden" name="action" value="add">
-                    <input type="text" name="id" placeholder="ID (e.g., myfeed)" required>
-                    <input type="text" name="name" placeholder="Name (e.g., My Feed)" required>
-                    <input type="url" name="url" placeholder="RSS/Atom URL" required>
-                    <input type="text" name="category" placeholder="Category (e.g., news)" required>
-                    <button type="submit">Add Feed</button>
-                </form>
-            </section>
-        </main>
-    </div>
+            <h3 class="sub-head">Add a feed</h3>
+            <form method="POST" action="/settings/feeds" class="add-form add-feed">
+                <input type="hidden" name="action" value="add">
+                <label class="field"><span>ID</span><input type="text" name="id" placeholder="myfeed" required></label>
+                <label class="field"><span>Name</span><input type="text" name="name" placeholder="My Feed" required></label>
+                <label class="field wide"><span>RSS or Atom URL</span><input type="url" name="url" required></label>
+                <label class="field"><span>Category</span><input type="text" name="category" placeholder="science" required></label>
+                <button type="submit" class="btn">Add feed</button>
+            </form>
+        </div>
+    </section>
+</main>
+
+<footer class="wrap site-foot">
+    <span><a href="/">Front page</a></span>
+    <span>Made with ❤️ in Cupertino, CA. v 0.1.0</span>
+</footer>
 </body>
 </html>
-

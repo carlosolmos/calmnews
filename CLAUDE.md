@@ -41,7 +41,7 @@ CalmNews is a single-binary Go RSS reader. The binary embeds all HTML templates 
 - `internal/storage` — SQLite schema (migrations in `RunMigrations`), all DB access functions. Article primary key is `SHA256(feedURL + "|" + entryGUID)`. Secondary duplicate check by title at fetch time.
 - `internal/feeds` — `FetchFeed` (HTTP GET) + `ParseFeed` (gofeed) + `StartScheduler` (goroutine with ticker). The global refresh interval is read from `cfg.Feeds[0].RefreshIntervalMinutes`; per-feed intervals are honored inside `fetchAllFeeds`.
 - `internal/filter` — Blocklist filtering: case-insensitive substring match against `title + " " + summary`
-- `internal/web` — `Server` struct holds `*sql.DB`, `*config.Config`, and `configPath`. Settings writes go directly to both the in-memory config and `config.yaml`. Templates are parsed on every request (no caching).
+- `internal/web` — `magazine.go` lays each page out as a magazine (cover, features, briefs, sections by feed category) and draws the per-feed letter posters as inline SVG, since articles carry no images. Fonts are self-hosted in `static/fonts/` (latin subsets, SIL OFL). `Server` struct holds `*sql.DB`, `*config.Config`, and `configPath`. Settings writes go directly to both the in-memory config and `config.yaml`. Templates are parsed on every request (no caching).
 
 **Config/DB relationship:** Feeds exist in both `config.yaml` and the `feeds` table. On startup, config is the source of truth and syncs to DB. Settings changes (add feed, toggle enabled, update blocklist) update both in-memory config and write `config.yaml`, then update the DB.
 

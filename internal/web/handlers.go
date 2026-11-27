@@ -91,11 +91,44 @@ func (s *Server) HandleIndex(w http.ResponseWriter, r *http.Request) {
 		pageArticles = filteredArticles[start:end]
 	}
 
-	// Get all feeds for the filter dropdown
+	// Get all feeds for the section bar and masthead
 	feeds, _ := storage.ListFeeds(s.db, false)
+	enabledFeeds := 0
+	var lastFetched time.Time
+	feedName := ""
+	for _, f := range feeds {
+		if f.Enabled {
+			enabledFeeds++
+		}
+		if f.LastFetchedAt != nil && f.LastFetchedAt.After(lastFetched) {
+			lastFetched = *f.LastFetchedAt
+		}
+		if f.ID == feedID {
+			feedName = f.Name
+		}
+	}
+	updated := ""
+	if !lastFetched.IsZero() {
+		updated = FormatTimeAgo(lastFetched)
+	}
+	savedCount, _ := storage.CountSavedArticles(s.db)
+	totalPages := (len(filteredArticles) + itemsPerPage - 1) / itemsPerPage
+	if totalPages < 1 {
+		totalPages = 1
+	}
+	viewLabels := map[string]string{"latest": "Latest", "today": "Today", "week": "This week", "saved": "Saved"}
 
 	// Prepare template data
 	data := map[string]interface{}{
+		"Issue":             BuildIssue(pageArticles),
+		"ViewLabel":         viewLabels[view],
+		"FeedName":          feedName,
+		"StoryCount":        len(filteredArticles),
+		"EnabledFeeds":      enabledFeeds,
+		"SavedCount":        savedCount,
+		"Updated":           updated,
+		"Today":             time.Now().Format("Monday 2 January 2006"),
+		"TotalPages":        totalPages,
 		"Articles":          pageArticles,
 		"View":              view,
 		"FeedID":            feedID,
@@ -420,6 +453,8 @@ func FormatTimeAgo(t time.Time) string {
 func (s *Server) RenderTemplate(w http.ResponseWriter, name string, data interface{}) error {
 	tmpl, err := template.New(name).Funcs(template.FuncMap{
 		"timeAgo": FormatTimeAgo,
+		"add":     func(a, b int) int { return a + b },
+		"pad2":    func(n int) string { return fmt.Sprintf("%02d", n) },
 	}).ParseFS(templatesFS, "templates/"+name)
 	if err != nil {
 		return fmt.Errorf("failed to parse template: %w", err)

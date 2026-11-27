@@ -30,6 +30,7 @@ type Article struct {
 	FetchedAt   time.Time
 	SourceName  string
 	Categories   string
+	Category     string // the feed's category, filled by ListArticlesByView
 	IsRead       bool
 	IsSaved      bool
 	IsTrashed    bool
@@ -181,30 +182,30 @@ func ListArticlesByView(db *sql.DB, view string, feedID string, readFilter strin
 	switch view {
 	case "saved":
 		// Saved articles view - no time window, just saved articles
-		query = `SELECT id, feed_id, title, url, summary, content, published_at, fetched_at, source_name, categories, is_read, is_saved, is_trashed
-			FROM articles
-			WHERE is_saved = 1 AND is_trashed = 0`
+		query = `SELECT a.id, a.feed_id, a.title, a.url, a.summary, a.content, a.published_at, a.fetched_at, a.source_name, a.categories, COALESCE(f.category, ''), a.is_read, a.is_saved, a.is_trashed
+			FROM articles a LEFT JOIN feeds f ON f.id = a.feed_id
+			WHERE a.is_saved = 1 AND a.is_trashed = 0`
 		// No time window for saved articles
 	case "today":
 		// Start of today
 		timeWindow = time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
-		query = `SELECT id, feed_id, title, url, summary, content, published_at, fetched_at, source_name, categories, is_read, is_saved, is_trashed
-			FROM articles
-			WHERE published_at >= ? AND is_trashed = 0`
+		query = `SELECT a.id, a.feed_id, a.title, a.url, a.summary, a.content, a.published_at, a.fetched_at, a.source_name, a.categories, COALESCE(f.category, ''), a.is_read, a.is_saved, a.is_trashed
+			FROM articles a LEFT JOIN feeds f ON f.id = a.feed_id
+			WHERE a.published_at >= ? AND a.is_trashed = 0`
 	case "week":
 		// Last 7 days
 		timeWindow = now.AddDate(0, 0, -7)
-		query = `SELECT id, feed_id, title, url, summary, content, published_at, fetched_at, source_name, categories, is_read, is_saved, is_trashed
-			FROM articles
-			WHERE published_at >= ? AND is_trashed = 0`
+		query = `SELECT a.id, a.feed_id, a.title, a.url, a.summary, a.content, a.published_at, a.fetched_at, a.source_name, a.categories, COALESCE(f.category, ''), a.is_read, a.is_saved, a.is_trashed
+			FROM articles a LEFT JOIN feeds f ON f.id = a.feed_id
+			WHERE a.published_at >= ? AND a.is_trashed = 0`
 	case "latest":
 		fallthrough
 	default:
 		// Last 3 days or just limit
 		timeWindow = now.AddDate(0, 0, -3)
-		query = `SELECT id, feed_id, title, url, summary, content, published_at, fetched_at, source_name, categories, is_read, is_saved, is_trashed
-			FROM articles
-			WHERE published_at >= ? AND is_trashed = 0`
+		query = `SELECT a.id, a.feed_id, a.title, a.url, a.summary, a.content, a.published_at, a.fetched_at, a.source_name, a.categories, COALESCE(f.category, ''), a.is_read, a.is_saved, a.is_trashed
+			FROM articles a LEFT JOIN feeds f ON f.id = a.feed_id
+			WHERE a.published_at >= ? AND a.is_trashed = 0`
 	}
 
 	if view != "saved" {
@@ -212,19 +213,19 @@ func ListArticlesByView(db *sql.DB, view string, feedID string, readFilter strin
 	}
 
 	if feedID != "" && feedID != "all" {
-		query += ` AND feed_id = ?`
+		query += ` AND a.feed_id = ?`
 		args = append(args, feedID)
 	}
 
 	// Add read filter
 	if readFilter == "unread" {
-		query += ` AND is_read = 0`
+		query += ` AND a.is_read = 0`
 	} else if readFilter == "read" {
-		query += ` AND is_read = 1`
+		query += ` AND a.is_read = 1`
 	}
 
 	// Sort: unread first (by published_at DESC), then read (by published_at DESC)
-	query += ` ORDER BY is_read ASC, published_at DESC LIMIT ?;`
+	query += ` ORDER BY a.is_read ASC, a.published_at DESC LIMIT ?;`
 	args = append(args, limit)
 
 	rows, err := db.Query(query, args...)
@@ -238,7 +239,7 @@ func ListArticlesByView(db *sql.DB, view string, feedID string, readFilter strin
 		var a Article
 		var isRead, isSaved, isTrashed int
 		err := rows.Scan(&a.ID, &a.FeedID, &a.Title, &a.URL, &a.Summary, &a.Content,
-			&a.PublishedAt, &a.FetchedAt, &a.SourceName, &a.Categories, &isRead, &isSaved, &isTrashed)
+			&a.PublishedAt, &a.FetchedAt, &a.SourceName, &a.Categories, &a.Category, &isRead, &isSaved, &isTrashed)
 		if err != nil {
 			return nil, fmt.Errorf("failed to scan article: %w", err)
 		}
@@ -253,6 +254,16 @@ func ListArticlesByView(db *sql.DB, view string, feedID string, readFilter strin
 	}
 
 	return articles, nil
+}
+
+// CountSavedArticles returns how many saved, untrashed articles exist
+func CountSavedArticles(db *sql.DB) (int, error) {
+	var n int
+	err := db.QueryRow(`SELECT COUNT(*) FROM articles WHERE is_saved = 1 AND is_trashed = 0;`).Scan(&n)
+	if err != nil {
+		return 0, fmt.Errorf("failed to count saved articles: %w", err)
+	}
+	return n, nil
 }
 
 // MarkArticleAsRead marks an article as read
